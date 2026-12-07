@@ -38,3 +38,8 @@ Earlier tasks that passed their Verify steps but did not match the spec:
 - **T18 overlays** — the overlay wrapper had `pointer-events: none` (buttons unclickable) and the scrim faded back to invisible. Rebuilt as `.scrim > .card`.
 - **T19 game screen** — rewrote `handlers.ts`/`gameScreen.ts` to the spec session shape on top of the fixed game rules.
 - **Scene on desktop** — the 400-wide scene zoomed into the ground on wide windows; it now widens to the window's aspect ratio (docs/02 updated).
+- **Fix loading screen issue** - The loading screen currently pops up even on quick app switches. Fix this to where the loading screen no longer pops up if you quickly change apps and change back on mobile. 
+
+## Bugs
+
+- [x] B01 — Reduce unnecessary syncs on app resume (`docs/tasks/B01-resume-sync.md`) — one-minute cooldown and local-save race protection; checks pass

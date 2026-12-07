@@ -177,4 +177,40 @@ describe("syncSaveFromNostr", () => {
     expect(vi.mocked(publishSave)).not.toHaveBeenCalled();
     expect(JSON.parse(store.getItem(SAVE_KEY)!).currentLevel).toBe(12);
   });
+
+  it("compares against local progress written while the relay fetch is in flight", async () => {
+    const local = { ...createNewSave(), currentLevel: 10 };
+    const updated = { ...local, currentLevel: 20 };
+    const remote = { ...local, currentLevel: 15 };
+    const store = makeStore({ [SAVE_KEY]: JSON.stringify(local), [SAVE_UPDATED_KEY]: "1000" });
+    let finish: (value: { save: SaveData; updatedAt: number }) => void = () => {};
+    vi.mocked(fetchRemoteSave).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+
+    const syncing = syncSaveFromNostr(store);
+    store.setItem(SAVE_KEY, JSON.stringify(updated));
+    store.setItem(SAVE_UPDATED_KEY, "3000");
+    finish({ save: remote, updatedAt: 2000 });
+
+    await expect(syncing).resolves.toBeNull();
+    expect(loadSave(store).currentLevel).toBe(20);
+    vi.advanceTimersByTime(2000);
+    expect(vi.mocked(publishSave).mock.calls[0][0].currentLevel).toBe(20);
+  });
+
+  it("preserves newer same-level changes made during the relay fetch", async () => {
+    const local = { ...createNewSave(), currentLevel: 10 };
+    const updated = { ...local, coins: local.coins + 10 };
+    const remote = { ...local, coins: local.coins + 5 };
+    const store = makeStore({ [SAVE_KEY]: JSON.stringify(local), [SAVE_UPDATED_KEY]: "1000" });
+    let finish: (value: { save: SaveData; updatedAt: number }) => void = () => {};
+    vi.mocked(fetchRemoteSave).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+
+    const syncing = syncSaveFromNostr(store);
+    store.setItem(SAVE_KEY, JSON.stringify(updated));
+    store.setItem(SAVE_UPDATED_KEY, "3000");
+    finish({ save: remote, updatedAt: 2000 });
+
+    await expect(syncing).resolves.toBeNull();
+    expect(loadSave(store).coins).toBe(updated.coins);
+  });
 });

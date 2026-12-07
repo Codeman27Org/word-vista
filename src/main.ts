@@ -10,6 +10,7 @@ import { createLevelRepo } from "./data/levelRepo";
 import { clearSave, flushPendingPublish, loadSave, syncSaveFromNostr } from "./data/storage";
 import { current, restore } from "./data/account";
 import { createApp } from "./ui/app";
+import { watchVisibilityForSync } from "./ui/resumeSync";
 import type { LevelIndex } from "./core/types";
 
 const SPLASH_MESSAGES = [
@@ -58,32 +59,6 @@ function removeSplash(): Promise<void> {
   });
 }
 
-/**
- * Keeps a long-lived tab (e.g. an installed PWA left in the background) in
- * step with other devices: flush unsent progress when hidden, and pull newer
- * progress when shown again, reloading so the app never plays on a stale save.
- */
-function watchVisibilityForSync(): void {
-  let syncing = false;
-  window.addEventListener("pagehide", flushPendingPublish);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      flushPendingPublish();
-      return;
-    }
-    if (syncing || !current()) return;
-    syncing = true;
-    void syncSaveFromNostr()
-      .then((applied) => {
-        if (applied) location.reload();
-      })
-      .catch((err) => console.warn("NOSTR: resync on resume failed", err))
-      .finally(() => {
-        syncing = false;
-      });
-  });
-}
-
 async function boot(): Promise<void> {
   const root = document.getElementById("app");
   if (!root) throw new Error("#app missing");
@@ -105,12 +80,16 @@ async function boot(): Promise<void> {
   // the account in IndexedDB: the remote save replaces the fresh local one.
   const restored = await restore();
   console.log(`NOSTR: session ${restored ? "restored" : "not found (logged out)"}`);
+  let lastSuccessfulSync: { account: string; at: number } | null = null;
   if (restored) {
-    const applied = await syncSaveFromNostr().catch((err: unknown) => {
+    try {
+      const applied = await syncSaveFromNostr();
+      const account = current();
+      if (account) lastSuccessfulSync = { account, at: Date.now() };
+      if (applied) console.log(`NOSTR: restored save from relays (level ${applied.currentLevel})`);
+    } catch (err) {
       console.warn("NOSTR: sync failed; keeping the local save", err);
-      return null;
-    });
-    if (applied) console.log(`NOSTR: restored save from relays (level ${applied.currentLevel})`);
+    }
   }
   stopTicker();
   const app = createApp(root, { index, repo, save: loadSave() });
@@ -120,7 +99,13 @@ async function boot(): Promise<void> {
   } else {
     app.navigate({ name: "home" });
   }
-  watchVisibilityForSync();
+  watchVisibilityForSync({
+    currentAccount: current,
+    sync: async () => (await syncSaveFromNostr()) !== null,
+    flush: flushPendingPublish,
+    onApplied: () => location.reload(),
+    lastSuccessfulSync,
+  });
   void removeSplash();
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW registration failed", err));

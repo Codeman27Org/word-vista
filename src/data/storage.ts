@@ -95,10 +95,11 @@ export function clearSave(store: KeyValueStore = defaultStore()): void {
  * publishing anything. Call after login/restore, before the app reads it.
  */
 export async function syncSaveFromNostr(store: KeyValueStore = defaultStore()): Promise<SaveData | null> {
+  const account = current();
+  const remote = await fetchRemoteSave();
+  if (current() !== account) throw new Error("Account changed during sync.");
   const local = loadSave(store);
   const localUpdatedAt = readUpdatedAt(store);
-
-  const remote = await fetchRemoteSave();
   if (!remote) {
     // Nothing on relays yet — push the local save up if there is one.
     if (localUpdatedAt > 0) schedulePublish(local, localUpdatedAt);

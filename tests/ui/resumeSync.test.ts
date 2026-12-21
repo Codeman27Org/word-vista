@@ -90,4 +90,21 @@ describe("resume sync", () => {
     resume();
     expect(sync).toHaveBeenCalledTimes(2);
   });
+
+  it("markSynced records a background startup sync for the resume cooldown", () => {
+    const handle = watchVisibilityForSync({
+      currentAccount: () => account,
+      sync,
+      flush,
+      onApplied,
+      lastSuccessfulSync: null,
+    });
+    handle.markSynced("one");
+    vi.advanceTimersByTime(30_000);
+    resume();
+    expect(sync).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(30_000);
+    resume();
+    expect(sync).toHaveBeenCalledTimes(1);
+  });
 });

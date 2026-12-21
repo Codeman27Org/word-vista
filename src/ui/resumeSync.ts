@@ -8,7 +8,11 @@ interface ResumeSyncOptions {
   lastSuccessfulSync: { account: string; at: number } | null;
 }
 
-export function watchVisibilityForSync(options: ResumeSyncOptions): void {
+export interface ResumeSyncHandle {
+  markSynced(account: string): void;
+}
+
+export function watchVisibilityForSync(options: ResumeSyncOptions): ResumeSyncHandle {
   let syncing = false;
   let lastSuccessfulSync = options.lastSuccessfulSync;
 
@@ -36,4 +40,10 @@ export function watchVisibilityForSync(options: ResumeSyncOptions): void {
         syncing = false;
       });
   });
+
+  return {
+    markSynced(account: string): void {
+      lastSuccessfulSync = { account, at: Date.now() };
+    },
+  };
 }

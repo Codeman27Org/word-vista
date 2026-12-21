@@ -10,7 +10,7 @@
         gap: var(--gap); }
 .cell { border-radius: calc(var(--cell) * .18); background: var(--glass); box-shadow: var(--shadow-1);
         display: grid; place-items: center; font-weight: 900; font-size: calc(var(--cell) * .62); line-height: 1; color: transparent; }
-.cell.filled { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); }
+.cell.filled { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); cursor: pointer; }
 .cell.hinted { background: var(--glass-strong); color: var(--accent); }
 
 .preview-row { height: 56px; flex-shrink: 0; display: grid; place-items: center; }

@@ -1,5 +1,5 @@
 import type { CellKey, Level } from "../../core/types";
-import { buildCells, wordCells } from "../../core/grid";
+import { buildCells, isWordFilled, wordCells } from "../../core/grid";
 import { el, play } from "../dom";
 
 export interface GridView {
@@ -16,6 +16,7 @@ export function createGridView(
   level: Level,
   filled: ReadonlySet<CellKey>,
   revealed: ReadonlySet<CellKey>,
+  opts?: { onWordClick?: (words: string[]) => void },
 ): GridView {
   const gridEl = el("div", "grid");
   const mainEl = el("main", "grid-area");
@@ -23,17 +24,39 @@ export function createGridView(
 
   const cells = buildCells(level);
   const cellMap = new Map<CellKey, HTMLDivElement>();
+  const filledSet = new Set<CellKey>(filled);
+
+  function foundWordsAt(key: CellKey): string[] {
+    const cell = cells.get(key);
+    if (!cell) return [];
+    const words: string[] = [];
+    for (const wi of cell.wordIndexes) {
+      const placed = level.words[wi];
+      if (isWordFilled(placed, filledSet) && !words.includes(placed.word)) {
+        words.push(placed.word);
+      }
+    }
+    return words;
+  }
 
   for (const [key, cell] of cells) {
     const div = el("div", "cell");
     div.style.gridRow = String(cell.row + 1);
     div.style.gridColumn = String(cell.col + 1);
-    if (filled.has(key)) {
+    if (filledSet.has(key)) {
       div.classList.add("filled");
       div.textContent = cell.letter;
     } else if (revealed.has(key)) {
       div.classList.add("hinted");
       div.textContent = cell.letter;
+    }
+    if (opts?.onWordClick) {
+      const onWordClick = opts.onWordClick;
+      div.addEventListener("click", () => {
+        if (!filledSet.has(key)) return;
+        const words = foundWordsAt(key);
+        if (words.length > 0) onWordClick(words);
+      });
     }
     cellMap.set(key, div);
     gridEl.appendChild(div);
@@ -79,6 +102,7 @@ export function createGridView(
     const promises: Promise<void>[] = [];
     for (let k = 0; k < wc.length; k++) {
       const cell = wc[k];
+      filledSet.add(cell.key);
       const div = cellMap.get(cell.key);
       if (!div || div.classList.contains("filled")) continue;
       div.classList.remove("hinted");

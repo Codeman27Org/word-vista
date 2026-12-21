@@ -7,6 +7,9 @@
 .reward-note { font-weight: 800; color: var(--ink-soft); font-size: 14px; margin-bottom: 20px; }
 .found-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 0; }
 .chip { background: rgba(0,0,0,.06); border-radius: 999px; padding: 4px 10px; font-weight: 900; font-size: 13px; letter-spacing: .06em; }
+.chip-btn { border: 0; color: inherit; cursor: pointer; transition: background .12s, transform .1s; }
+.chip-btn:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.chip-btn:active { transform: scale(.96); }
 .card h2 { margin: 0 0 12px; font-size: 18px; font-weight: 900; letter-spacing: .12em; }
 .card .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; font-weight: 800; }
 .card .danger { color: var(--danger); background: none; border: 0; font: inherit; font-weight: 900; cursor: pointer; }
@@ -35,3 +38,23 @@
 @keyframes loader-hop { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-12px) rotate(-6deg); } }
 @keyframes loader-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loader-tiles span, .loader-ring { animation: none; } }
+
+.dict-card { text-align: left; }
+.dict-card h2 { text-align: center; }
+.dict-card > .pill-btn { display: block; margin: 18px auto 0; }
+.dict-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.dict-tab { border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 13px; letter-spacing: .08em;
+            background: rgba(0,0,0,.08); color: var(--ink); cursor: pointer; }
+.dict-tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 0 var(--accent-dark); }
+.dict-head { text-align: center; margin-bottom: 12px; }
+.dict-word { font-size: 26px; font-weight: 900; letter-spacing: .08em; color: var(--accent); line-height: 1.1; }
+.dict-phonetic { font-size: 14px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; min-height: 1em; }
+.dict-body { display: flex; flex-direction: column; gap: 12px; max-height: 44vh; overflow-y: auto; padding-right: 2px; }
+.dict-meaning { background: rgba(0,0,0,.04); border-radius: 14px; padding: 10px 12px; }
+.dict-pos { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-dark); margin-bottom: 6px; }
+.dict-defs { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+.dict-def-text { display: block; font-weight: 700; color: var(--ink); }
+.dict-example { display: block; font-size: 13px; font-style: italic; color: var(--ink-soft); margin-top: 2px; }
+.dict-status { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 8px; text-align: center; }
+.dict-msg { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink-soft); line-height: 1.4; }
+.dict-retry { margin-top: 4px !important; }

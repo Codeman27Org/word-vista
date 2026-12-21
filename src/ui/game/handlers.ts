@@ -13,6 +13,7 @@ import { wait } from "../dom";
 import { flyLetters, flyToRect, showCompliment } from "./effects";
 import { openLevelComplete } from "../overlays/levelComplete";
 import { openBonusSheet } from "../overlays/bonusSheet";
+import { openDictionarySheet } from "../overlays/dictionarySheet";
 
 export interface GameSession {
   ctx: AppContext;
@@ -144,6 +145,18 @@ export function onBonus(s: GameSession): void {
   openBonusSheet(ctx.overlayHost, {
     words: s.state.bonusFound,
     meter: ctx.getSave().bonusMeter,
+    onClose: () => {
+      if (!s.busy) views.wheel.setEnabled(true);
+    },
+  });
+}
+
+export function onWordClick(s: GameSession, words: string[]): void {
+  if (s.busy || words.length === 0) return;
+  const { ctx, views } = s;
+  views.wheel.setEnabled(false);
+  openDictionarySheet(ctx.overlayHost, {
+    words,
     onClose: () => {
       if (!s.busy) views.wheel.setEnabled(true);
     },

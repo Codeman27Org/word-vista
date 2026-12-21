@@ -13,56 +13,22 @@ import { createApp } from "./ui/app";
 import { watchVisibilityForSync } from "./ui/resumeSync";
 import type { LevelIndex } from "./core/types";
 
-const SPLASH_MESSAGES = [
-  "Warming up the letters…",
-  "Pinging the relays…",
-  "Untangling the wires…",
-  "Shuffling the wheel…",
-  "Vibing with NOSTR…",
-  "Almost there…",
-];
-
-function setSplashMessage(text: string): void {
-  const el = document.getElementById("boot-splash-msg");
-  if (el) el.textContent = text;
+interface LockableOrientation {
+  lock?: (orientation: "portrait" | "portrait-primary") => Promise<void>;
 }
 
-function startSplashTicker(): () => void {
-  const el = document.getElementById("boot-splash-msg");
-  if (!el) return () => {};
-  let i = 0; // index 0 is already in the HTML
-  let fadeId = 0;
-  const id = window.setInterval(() => {
-    el.style.opacity = "0";
-    fadeId = window.setTimeout(() => {
-      i = (i + 1) % SPLASH_MESSAGES.length;
-      el.textContent = SPLASH_MESSAGES[i];
-      el.style.opacity = "1";
-    }, 200);
-  }, 1400);
-  return () => {
-    window.clearInterval(id);
-    window.clearTimeout(fadeId);
-    el.style.opacity = "1";
-  };
-}
-
-function removeSplash(): Promise<void> {
-  const splash = document.getElementById("boot-splash");
-  if (!splash) return Promise.resolve();
-  splash.classList.add("bs-out");
-  return new Promise<void>((resolve) => {
-    setTimeout(() => {
-      splash.remove();
-      resolve();
-    }, 350);
+function lockPortraitOrientation(): void {
+  const orientation = (screen as Screen & { orientation?: LockableOrientation }).orientation;
+  if (!orientation || typeof orientation.lock !== "function") return;
+  orientation.lock("portrait").catch(() => {
+    // Unsupported outside fullscreen/installed PWA on many browsers; CSS lock handles phones.
   });
 }
 
 async function boot(): Promise<void> {
   const root = document.getElementById("app");
   if (!root) throw new Error("#app missing");
-  const stopTicker = startSplashTicker();
+  lockPortraitOrientation();
   const params = new URLSearchParams(location.search);
   if (import.meta.env.DEV && params.has("reset")) clearSave();
   const repo = createLevelRepo(import.meta.env.BASE_URL);
@@ -71,27 +37,11 @@ async function boot(): Promise<void> {
     index = await repo.getIndex();
   } catch (err) {
     console.error(err);
-    stopTicker();
-    setSplashMessage("Could not load levels. Please reload.");
+    root.textContent = "Could not load levels. Please reload.";
     return;
   }
-  // Restore a remembered NOSTR account and pull its latest save, if any.
-  // This also recovers progress when the browser wiped localStorage but kept
-  // the account in IndexedDB: the remote save replaces the fresh local one.
-  const restored = await restore();
-  console.log(`NOSTR: session ${restored ? "restored" : "not found (logged out)"}`);
-  let lastSuccessfulSync: { account: string; at: number } | null = null;
-  if (restored) {
-    try {
-      const applied = await syncSaveFromNostr();
-      const account = current();
-      if (account) lastSuccessfulSync = { account, at: Date.now() };
-      if (applied) console.log(`NOSTR: restored save from relays (level ${applied.currentLevel})`);
-    } catch (err) {
-      console.warn("NOSTR: sync failed; keeping the local save", err);
-    }
-  }
-  stopTicker();
+
+  // Open immediately using local storage so startup is never blocked on network sync.
   const app = createApp(root, { index, repo, save: loadSave() });
   const devLevel = Number(params.get("level"));
   if (import.meta.env.DEV && devLevel >= 1 && devLevel <= index.totalLevels) {
@@ -99,14 +49,34 @@ async function boot(): Promise<void> {
   } else {
     app.navigate({ name: "home" });
   }
-  watchVisibilityForSync({
+
+  const resumeSync = watchVisibilityForSync({
     currentAccount: current,
     sync: async () => (await syncSaveFromNostr()) !== null,
     flush: flushPendingPublish,
     onApplied: () => location.reload(),
-    lastSuccessfulSync,
+    lastSuccessfulSync: null,
   });
-  void removeSplash();
+
+  // Restore any remembered NOSTR session and sync in the background.
+  void restore()
+    .then(async (restored) => {
+      console.log(`NOSTR: session ${restored ? "restored" : "not found (logged out)"}`);
+      if (!restored) return;
+      try {
+        const applied = await syncSaveFromNostr();
+        const account = current();
+        if (account) resumeSync.markSynced(account);
+        if (applied) {
+          console.log(`NOSTR: restored save from relays (level ${applied.currentLevel})`);
+          location.reload();
+        }
+      } catch (err) {
+        console.warn("NOSTR: sync failed; keeping the local save", err);
+      }
+    })
+    .catch((err) => console.warn("NOSTR: restore failed", err));
+
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW registration failed", err));
   }

@@ -2,6 +2,7 @@ import type { OverlayHandle } from "./overlay";
 import { el } from "../dom";
 import { BONUS_GOAL, BONUS_REWARD } from "../../core/constants";
 import { openOverlay } from "./overlay";
+import { openDictionarySheet } from "./dictionarySheet";
 
 export function openBonusSheet(
   host: HTMLElement,
@@ -30,7 +31,11 @@ export function openBonusSheet(
   if (info.words.length > 0) {
     const sorted = [...info.words].sort();
     for (const word of sorted) {
-      const chip = el("span", "chip", word);
+      const chip = el("button", "chip chip-btn", word);
+      chip.type = "button";
+      chip.addEventListener("click", () => {
+        openDictionarySheet(host, { words: [word] });
+      });
       foundList.appendChild(chip);
     }
   } else {

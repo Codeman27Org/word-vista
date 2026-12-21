@@ -37,3 +37,25 @@ button { font-family: inherit; }
 .pill-btn.secondary { background: var(--glass-strong); color: var(--accent-dark); box-shadow: 0 4px 0 rgba(0,0,0,.15); font-size: 16px; padding: 10px 20px; }
 .round-btn:active, .pill-btn:active { transform: translateY(2px); }
 .round-btn.disabled { opacity: .45; pointer-events: none; }
+
+#portrait-lock { display: none; }
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) {
+  #app { display: none; }
+  #portrait-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(135deg, #2b325c, #4a3f78);
+  }
+  #portrait-lock svg { width: 48px; height: 48px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #portrait-lock strong { font-size: 18px; font-weight: 900; letter-spacing: .04em; }
+  #portrait-lock span { font-size: 14px; font-weight: 700; opacity: .85; max-width: 260px; }
+}

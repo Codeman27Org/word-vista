@@ -11,7 +11,7 @@ import { createGridView } from "../game/gridView";
 import { createWheelView } from "../game/wheelView";
 import type { WheelView } from "../game/wheelTypes";
 import type { GridView } from "../game/gridView";
-import { type GameSession, finishLevel, onBonus, onHint, onShuffle, onSubmit, refreshControls } from "../game/handlers";
+import { type GameSession, finishLevel, onBonus, onHint, onShuffle, onSubmit, onWordClick, refreshControls } from "../game/handlers";
 
 export function createGameScreen(ctx: AppContext, levelId: number): Screen {
   const root = el("div", "screen game");
@@ -40,7 +40,9 @@ export function createGameScreen(ctx: AppContext, levelId: number): Screen {
         coins: save.coins,
         onBack: () => ctx.navigate({ name: "home" }),
       });
-      grid = createGridView(level, filledKeys(level, state.found, []), new Set(state.revealed));
+      grid = createGridView(level, filledKeys(level, state.found, []), new Set(state.revealed), {
+        onWordClick: (words) => onWordClick(session, words),
+      });
       const preview = createPreviewView();
       const actions = createActionButtons({
         onBonus: () => onBonus(session),

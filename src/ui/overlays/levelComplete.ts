@@ -4,6 +4,7 @@ import type { PackMeta } from "../../core/types";
 import { el } from "../dom";
 import { LEVEL_REWARD, PACK_REWARD } from "../../core/constants";
 import { openOverlay } from "./overlay";
+import { openDictionarySheet } from "./dictionarySheet";
 
 export interface LevelCompleteInfo {
   levelId: number;
@@ -31,7 +32,11 @@ export function openLevelComplete(ctx: AppContext, info: LevelCompleteInfo): Ove
   // Word chips
   const foundList = el("div", "found-list");
   for (const word of info.words) {
-    const chip = el("span", "chip", word);
+    const chip = el("button", "chip chip-btn", word);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      openDictionarySheet(ctx.overlayHost, { words: [word] });
+    });
     foundList.appendChild(chip);
   }
   card.appendChild(foundList);

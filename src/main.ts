@@ -32,6 +32,10 @@ async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   if (import.meta.env.DEV && params.has("reset")) clearSave();
   const repo = createLevelRepo(import.meta.env.BASE_URL);
+  const restorePromise = restore().catch((err) => {
+    console.warn("NOSTR: restore failed", err);
+    return false;
+  });
   let index: LevelIndex;
   try {
     index = await repo.getIndex();
@@ -40,6 +44,8 @@ async function boot(): Promise<void> {
     root.textContent = "Could not load levels. Please reload.";
     return;
   }
+  const restored = await restorePromise;
+  console.log(`NOSTR: session ${restored ? "restored" : "not found (logged out)"}`);
 
   // Open immediately using local storage so startup is never blocked on network sync.
   const app = createApp(root, { index, repo, save: loadSave() });
@@ -58,24 +64,19 @@ async function boot(): Promise<void> {
     lastSuccessfulSync: null,
   });
 
-  // Restore any remembered NOSTR session and sync in the background.
-  void restore()
-    .then(async (restored) => {
-      console.log(`NOSTR: session ${restored ? "restored" : "not found (logged out)"}`);
-      if (!restored) return;
-      try {
-        const applied = await syncSaveFromNostr();
+  // Sync with NOSTR relays in the background without blocking startup.
+  if (restored) {
+    void syncSaveFromNostr()
+      .then((applied) => {
         const account = current();
         if (account) resumeSync.markSynced(account);
         if (applied) {
           console.log(`NOSTR: restored save from relays (level ${applied.currentLevel})`);
           location.reload();
         }
-      } catch (err) {
-        console.warn("NOSTR: sync failed; keeping the local save", err);
-      }
-    })
-    .catch((err) => console.warn("NOSTR: restore failed", err));
+      })
+      .catch((err) => console.warn("NOSTR: sync failed; keeping the local save", err));
+  }
 
   if (import.meta.env.PROD && "serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((err) => console.warn("SW registration failed", err));

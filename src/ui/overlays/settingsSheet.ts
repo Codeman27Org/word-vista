@@ -93,7 +93,7 @@ export function openSettingsSheet(ctx: AppContext): OverlayHandle {
   card.appendChild(credits);
 
   // Version
-  const version = el("div", "credits", "v1.5.0 (4e1e6e7)");
+  const version = el("div", "credits", "v1.5.0 (a032100)");
   version.style.marginTop = "6px";
   version.style.opacity = "0.6";
   card.appendChild(version);

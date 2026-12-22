@@ -33,7 +33,15 @@ Dev helpers: `http://localhost:5173/?level=250` jumps to a level; `?reset` wipes
 ## Deployment
 GitHub Actions validates and builds `main`, then deploys `dist/` to a private S3 bucket behind CloudFront. The hosting stack, Route 53 records, and repository-scoped OIDC deploy role are defined in [deploy/infra.yml](deploy/infra.yml).
 
-Hosting template changes require a separate CloudFormation stack update with the existing parameters; the app deployment workflow does not apply them. The Content Security Policy allows dictionary lookups at `https://api.dictionaryapi.dev` alongside the NOSTR relays.
+Hosting template changes require a separate CloudFormation stack update with the existing parameters; the app deployment workflow does not apply them. Dictionary definitions now load from the app's own files, so no external dictionary API or hosting-policy update is needed.
+
+## Offline dictionary
+
+Click a found crossword word, a bonus word, or a completed-level word to see its definition. The bundled dictionary covers all 3,318 unique crossword answers and 7,794 of the 8,813 unique answer/bonus words in the current levels. Missing bonus entries are reported explicitly. Inflected forms show a labeled base-word definition.
+
+The dictionary is 812,355 bytes stored (about 793 KiB) and 244,186 bytes gzip-compressed (about 238 KiB transferred with compression). It loads once on demand, outside the JavaScript bundle, and the service worker precaches it for offline use.
+
+To regenerate it, run `python tools/dictionary/build.py` (Python 3, standard library only). This development-only command downloads pinned WordNet/Webster sources, filters to game vocabulary, adds 14 independently written supplemental entries, and fails if any crossword answer is missing or gzip size exceeds 350 KiB. Runtime lookups make no third-party requests. Source/license notices ship in `public/dictionary-credits.txt` and are linked from the definition sheet; see [CREDITS.md](CREDITS.md).
 
 ## Building it with Qwen 2.5 Coder 14B (LM Studio + VS Code)
 

@@ -57,6 +57,11 @@ export function openDictionarySheet(
     void handle.close();
   });
   card.appendChild(closeBtn);
+  const credits = el("a", "credits", "Dictionary sources & licenses");
+  credits.href = `${import.meta.env.BASE_URL}dictionary-credits.txt`;
+  credits.target = "_blank";
+  credits.rel = "noopener noreferrer";
+  card.appendChild(credits);
 
   function updateTabs(): void {
     for (const [word, btn] of tabButtons) {
@@ -73,7 +78,7 @@ export function openDictionarySheet(
     const wrap = el("div", "dict-status");
     const ring = el("div", "loader-ring");
     ring.setAttribute("aria-hidden", "true");
-    const msg = el("p", "dict-msg", "Looking up definition…");
+    const msg = el("p", "dict-msg", "Opening local dictionary…");
     wrap.append(ring, msg);
     body.appendChild(wrap);
   }
@@ -82,10 +87,13 @@ export function openDictionarySheet(
     clear(body);
     if (result.status === "found") {
       wordHeading.textContent = result.entry.word;
-      phoneticEl.textContent = result.entry.phonetic ?? "";
+      phoneticEl.textContent = "";
       for (const meaning of result.entry.meanings) {
         const section = el("div", "dict-meaning");
         section.appendChild(el("div", "dict-pos", meaning.partOfSpeech));
+        if (meaning.baseWord) {
+          section.appendChild(el("div", "dict-msg", `Base-word definition: ${meaning.baseWord}`));
+        }
         const list = el("ol", "dict-defs");
         for (const def of meaning.definitions) {
           const li = el("li", "");
@@ -105,9 +113,9 @@ export function openDictionarySheet(
     phoneticEl.textContent = "";
     const wrap = el("div", "dict-status");
     if (result.status === "not_found") {
-      wrap.appendChild(el("p", "dict-msg", `No definition found for ${result.word}.`));
+      wrap.appendChild(el("p", "dict-msg", `No local definition available for ${result.word}.`));
     } else {
-      wrap.appendChild(el("p", "dict-msg", "Could not load definition. Check your connection and try again."));
+      wrap.appendChild(el("p", "dict-msg", "Could not open the local dictionary. Try again, or reload the app while online to restore its offline files."));
       const retry = el("button", "pill-btn secondary dict-retry", "RETRY");
       retry.type = "button";
       retry.addEventListener("click", () => void load(result.word));

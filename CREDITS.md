@@ -22,5 +22,15 @@ Used only as a filter: listed words are **removed**; the list itself is not redi
 ## Font
 Nunito by Vernon Adams, Cyreal, Jacques Le Bailly — SIL Open Font License 1.1, via `@fontsource/nunito`.
 
+## Offline definitions
+
+The game-only dictionary combines Open English WordNet 2025+ (CC BY 4.0, with the inherited Princeton WordNet notice) and public-domain Webster's 1913 definitions via OPTED and Project Gutenberg. Source data is distributed by [CloudBytes-Academy/English-Dictionary-Open-Source](https://github.com/CloudBytes-Academy/English-Dictionary-Open-Source). Inflection exceptions come from Open English WordNet 2026.
+
+Changes: filtered to game vocabulary, normalized whitespace, selected up to two parts of speech, and labeled base-word lookups. Fourteen supplemental definitions were independently written for Word Vista and dedicated to the public domain under CC0 1.0.
+
+Some supplemental entries represent uncommon senses: [FLIEST](https://en.wiktionary.org/wiki/fliest) is an archaic form of fly, [RARED/RARES](https://www.collinsdictionary.com/us/dictionary/english/rare) use the old-fashioned verb rare meaning rear, and [GOBBED](https://www.collinsdictionary.com/de/worterbuch/englisch/gobbed) is informal British usage.
+
+Full attribution, license links, and required notices are distributed in [public/dictionary-credits.txt](public/dictionary-credits.txt), accessible offline from the dictionary sheet. Webster/OPTED content remains public domain and freely accessible as plain text in [public/dictionary.json](public/dictionary.json).
+
 ## Art & icons
 Scenes are generated procedurally at runtime. App icons and UI icons are original to this project.

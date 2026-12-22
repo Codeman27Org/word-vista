@@ -43,4 +43,4 @@ Earlier tasks that passed their Verify steps but did not match the spec:
 ## Bugs
 
 - [x] B01 — Reduce unnecessary syncs on app resume (`docs/tasks/B01-resume-sync.md`) — one-minute cooldown and local-save race protection; checks pass
-- [ ] B02 — Allow dictionary lookups in production (`docs/tasks/B02-dictionary-policy.md`) — policy source corrected; live verification blocked pending a CloudFormation update (app deploy does not apply hosting changes).
+- [x] B02 — Bundle an offline dictionary (`docs/tasks/B02-dictionary-policy.md`) — all 3,318 crossword answers covered, 14 backfills, 238 KiB gzip; 128 tests, typecheck/build, and offline reload/definition lookup pass.

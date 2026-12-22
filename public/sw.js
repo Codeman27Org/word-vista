@@ -1,12 +1,12 @@
 // Bump this on every deploy so activate() purges the old cache and clients
 // pick up the new app shell instead of serving a stale bundle.
-const CACHE = "wordvista-v2";
+const CACHE = "wordvista-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(["./", "./index.html", "./manifest.webmanifest", "./levels/index.json", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"]);
+      await cache.addAll(["./", "./index.html", "./manifest.webmanifest", "./dictionary.json", "./dictionary-credits.txt", "./levels/index.json", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png"]);
       const res = await fetch("./levels/index.json");
       const index = await res.json();
       await cache.addAll(index.packs.map((p) => "./" + p.file));

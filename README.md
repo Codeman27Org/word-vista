@@ -33,6 +33,8 @@ Dev helpers: `http://localhost:5173/?level=250` jumps to a level; `?reset` wipes
 ## Deployment
 GitHub Actions validates and builds `main`, then deploys `dist/` to a private S3 bucket behind CloudFront. The hosting stack, Route 53 records, and repository-scoped OIDC deploy role are defined in [deploy/infra.yml](deploy/infra.yml).
 
+Hosting template changes require a separate CloudFormation stack update with the existing parameters; the app deployment workflow does not apply them. The Content Security Policy allows dictionary lookups at `https://api.dictionaryapi.dev` alongside the NOSTR relays.
+
 ## Building it with Qwen 2.5 Coder 14B (LM Studio + VS Code)
 
 ### LM Studio settings
